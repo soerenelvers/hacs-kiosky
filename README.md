@@ -55,6 +55,7 @@ Unter **Entwicklerwerkzeuge → Aktionen** und in Automationen stehen bereit:
 | `kiosky.execute_preset` | Preset ausführen; optional Ziele, Kanal, Warnung oder Zeitfenster überschreiben |
 | `kiosky.activate_emergency` | Warnung aktivieren; ersetzt die bisherige aktive Emergency-Warnung |
 | `kiosky.end_emergency` | Aktive Emergency-Warnung systemweit beenden |
+| `kiosky.trigger_dwd_warning` | Höchste aktuell gültige DWD-Warnung mit Dauer, Wiederholung und Gesamtlaufzeit ausspielen (Kiosky ab 3.55.0) |
 | `kiosky.refresh` | Sofort neu abfragen |
 
 Bei genau einer geladenen Installation ist `config_entry_id` optional. Bei mehreren Installationen im Aktionsdialog die gewünschte Kiosky-Installation auswählen.
@@ -84,6 +85,40 @@ data:
     - type: group
       id: GROUP_ID
 ```
+
+### Höchste DWD-Warnung ausspielen
+
+Kiosky auf **3.55.0**, diese HACS-Integration auf **1.1.0** aktualisieren und Home Assistant neu starten.
+Unter **Entwicklerwerkzeuge → Aktionen → Kiosky: Höchste DWD-Warnung auslösen** stehen die Parameter zur Verfügung.
+Die Standort-ID stammt aus `GET /locations` der Kiosky-API oder der Standortkonfiguration; sie ist nicht die DWD-WarnCellID.
+Am Standort muss eine gültige DWD-Warngebietskennung hinterlegt und der DWD-Import aktiviert sein.
+
+```yaml
+action: kiosky.trigger_dwd_warning
+data:
+  location_id: LOCATION_ID
+  targets:
+    - type: group
+      id: GROUP_ID
+  mode: interval
+  duration_seconds: 30
+  interval_minutes: 5
+  total_duration_minutes: 60
+  min_severity: 1
+response_variable: dwd_result
+```
+
+Das zeigt die ausgewählte Warnung 30 Sekunden lang, wiederholt alle fünf Minuten, höchstens eine Stunde ab dem Trigger.
+Ohne `targets` wird der Quellstandort verwendet. `once` zeigt einmalig, `continuous` durchgehend bis zum früheren Ausspiel-/Warnungsende.
+Einblenddauer darf im Intervallmodus das Intervall nicht überschreiten. Die Gesamtlaufzeit umfasst auch die Pausen und beginnt beim Trigger, nicht erst beim ersten Playerabruf.
+Für ausschließlich Unwetter ab DWD-Stufe 3 `min_severity: 3` setzen.
+
+Gewählt wird genau eine bereits gültige Warnung: höchste Stufe, bei Gleichstand frühester Beginn, dann stabile Warnungskennung.
+Angekündigte und abgelaufene Warnungen bleiben unberücksichtigt. Der Trigger aktiviert keine später neu eingehenden Warnungen; dafür die Aktion bei Bedarf erneut ausführen.
+Jeder erneute Trigger startet die gewählte Warnung bewusst neu. Eine HA-Automation daher nicht mit jedem kurzen Status-Poll erneut auslösen.
+Keine passende Warnung liefert `dwd_result.triggered: false`, Providerfehler sind echte Fehler und löschen keine vorhandene Ausspielung.
+Die Aktion und Antwort betreffen DWD-Warnungen; `end_emergency` und der bestehende Emergency-Sensor betreffen weiterhin den separaten Notfallkanal.
+Frühere amtliche Abläufe und bekannte Rücknahmen gelten immer; für Rücknahmen muss der bestehende Kiosky-Hintergrundabgleich laufen.
 
 ### Externe Zuweisung zurücksetzen
 

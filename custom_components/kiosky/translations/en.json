@@ -49,5 +49,37 @@
         }
       }
     }
+  },
+  "services": {
+    "trigger_dwd_warning": {
+      "name": "Trigger highest DWD warning",
+      "description": "Show the highest currently valid warning with display duration, repetition and overall lifetime. Requires Kiosky 3.55.0.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Kiosky installation"
+        },
+        "location_id": {
+          "name": "Source location ID"
+        },
+        "targets": {
+          "name": "Playback targets"
+        },
+        "mode": {
+          "name": "Frequency"
+        },
+        "duration_seconds": {
+          "name": "Duration per appearance (seconds)"
+        },
+        "interval_minutes": {
+          "name": "Repeat every (minutes)"
+        },
+        "total_duration_minutes": {
+          "name": "End playback after (minutes)"
+        },
+        "min_severity": {
+          "name": "Minimum DWD severity"
+        }
+      }
+    }
   }
 }

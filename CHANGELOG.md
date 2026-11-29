@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Neue Aktion `kiosky.trigger_dwd_warning` für die höchste aktuell gültige DWD-Warnung eines Kiosky-Standorts; benötigt Kiosky 3.55.0.
+- Ziele, Einblenddauer, Wiederholungsintervall, Gesamtlaufzeit und Mindestwarnstufe einstellbar. Amtliche Texte und Gültigkeit bleiben erhalten.
+- Optionale Aktionsantwort mit `triggered`, ausgewählter Warnung und Ausspielungsende; keine passende Warnung ist ein erfolgreicher Leerlauf.
+
 ## 1.0.0
 
 - Einrichtung mit externer API-Adresse und eigenem Kiosky-API-Schlüssel.

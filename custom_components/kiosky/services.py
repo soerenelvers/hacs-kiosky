@@ -2,7 +2,7 @@
 
 from urllib.parse import quote
 
-from homeassistant.core import callback
+from homeassistant.core import SupportsResponse, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 
@@ -50,6 +50,18 @@ SCHEMAS = {
         }
     ),
     "end_emergency": vol.Schema(BASE),
+    "trigger_dwd_warning": vol.Schema(
+        {
+            **BASE,
+            vol.Required("location_id"): vol.All(cv.string, vol.Length(min=1, max=100)),
+            vol.Optional("targets"): TARGETS,
+            vol.Optional("mode", default="once"): vol.In(("once", "interval", "continuous")),
+            vol.Optional("duration_seconds", default=30): vol.All(vol.Coerce(int), vol.Range(min=1, max=86400)),
+            vol.Optional("interval_minutes", default=10): vol.All(vol.Coerce(int), vol.Range(min=1, max=10080)),
+            vol.Optional("total_duration_minutes", default=60): vol.All(vol.Coerce(int), vol.Range(min=1, max=10080)),
+            vol.Optional("min_severity", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=4)),
+        }
+    ),
     "refresh": vol.Schema(BASE),
 }
 
@@ -72,6 +84,24 @@ def coordinator_for(hass, entry_id):
 def command_for(service, data):
     """Translate Home Assistant field names into the Kiosky API contract."""
     timing = {api: data[ha] for ha, api in (("starts_at", "startsAt"), ("expires_at", "expiresAt")) if ha in data}
+    if service == "trigger_dwd_warning":
+        if data["mode"] == "interval" and data["duration_seconds"] > data["interval_minutes"] * 60:
+            raise ServiceValidationError("The display duration must not exceed the repetition interval")
+        return (
+            "POST",
+            "dwd/trigger-highest",
+            {
+                "locationId": data["location_id"],
+                "presentation": {
+                    "mode": data["mode"],
+                    "durationSeconds": data["duration_seconds"],
+                    "intervalMinutes": data["interval_minutes"],
+                },
+                "totalDurationMinutes": data["total_duration_minutes"],
+                "minSeverity": data["min_severity"],
+                **({"targets": data["targets"]} if "targets" in data else {}),
+            },
+        )
     if service == "assign_content":
         return (
             "POST",
@@ -120,7 +150,15 @@ def async_register_services(hass):
         if call.service == "refresh":
             await coordinator.async_refresh()
         else:
-            await coordinator.command(*command_for(call.service, call.data))
+            result = await coordinator.command(*command_for(call.service, call.data))
+            if call.service == "trigger_dwd_warning":
+                return result
 
     for name, schema in SCHEMAS.items():
-        hass.services.async_register(DOMAIN, name, handle, schema=schema)
+        hass.services.async_register(
+            DOMAIN,
+            name,
+            handle,
+            schema=schema,
+            supports_response=SupportsResponse.OPTIONAL if name == "trigger_dwd_warning" else SupportsResponse.NONE,
+        )

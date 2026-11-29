@@ -49,5 +49,37 @@
         }
       }
     }
+  },
+  "services": {
+    "trigger_dwd_warning": {
+      "name": "Höchste DWD-Warnung auslösen",
+      "description": "Zeigt die höchste aktuell gültige Warnung eines Standorts mit Dauer, Wiederholung und Gesamtlaufzeit. Benötigt Kiosky 3.55.0.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Kiosky-Installation"
+        },
+        "location_id": {
+          "name": "Quellstandort-ID"
+        },
+        "targets": {
+          "name": "Ausspielziele"
+        },
+        "mode": {
+          "name": "Ausspielhäufigkeit"
+        },
+        "duration_seconds": {
+          "name": "Dauer pro Einblendung (Sekunden)"
+        },
+        "interval_minutes": {
+          "name": "Wiederholen alle (Minuten)"
+        },
+        "total_duration_minutes": {
+          "name": "Ausspielung beenden nach (Minuten)"
+        },
+        "min_severity": {
+          "name": "DWD-Mindestwarnstufe"
+        }
+      }
+    }
   }
 }

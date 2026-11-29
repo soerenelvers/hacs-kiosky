@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- DWD-Aktion mit optionaler Auswahl `selection: all` für eine gemeinsame Ausgabe aller aktuell gültigen Standortwarnungen und `max_presentations` für eine begrenzte Anzahl von Wiederholungen. Neue Parameter benötigen Kiosky 3.56.0.
+- Gesamtlaufzeit und Anzahl gelten gemeinsam; die frühere Grenze beendet die Ausgabe. Ausgefallene Intervalle verbrauchen kein Budget; Neustarts setzen es nicht zurück.
+- Aktionsname in der Oberfläche: „DWD-Warnungen auslösen“. Technischer Dienstname und vorhandene Aufrufe bleiben unverändert. Ohne neue Parameter weiterhin mit Kiosky 3.55.0 nutzbar.
+
 ## 1.1.0
 
 - Neue Aktion `kiosky.trigger_dwd_warning` für die höchste aktuell gültige DWD-Warnung eines Kiosky-Standorts; benötigt Kiosky 3.55.0.

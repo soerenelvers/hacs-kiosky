@@ -52,7 +52,7 @@
   },
   "services": {
     "trigger_dwd_warning": {
-      "name": "Trigger highest DWD warning",
+      "name": "Trigger DWD warnings",
       "description": "Show the highest currently valid warning with display duration, repetition and overall lifetime. Requires Kiosky 3.55.0.",
       "fields": {
         "config_entry_id": {
@@ -78,6 +78,14 @@
         },
         "min_severity": {
           "name": "Minimum DWD severity"
+        },
+        "selection": {
+          "name": "Warning selection",
+          "description": "Highest or all valid warnings together. Requires Kiosky 3.56.0."
+        },
+        "max_presentations": {
+          "name": "Maximum appearances per display",
+          "description": "Optional in interval mode; requires Kiosky 3.56.0. Restart and missed intervals do not consume extra appearances. The overall lifetime also applies."
         }
       }
     }

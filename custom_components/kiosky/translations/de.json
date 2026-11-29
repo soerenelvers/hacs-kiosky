@@ -52,7 +52,7 @@
   },
   "services": {
     "trigger_dwd_warning": {
-      "name": "Höchste DWD-Warnung auslösen",
+      "name": "DWD-Warnungen auslösen",
       "description": "Zeigt die höchste aktuell gültige Warnung eines Standorts mit Dauer, Wiederholung und Gesamtlaufzeit. Benötigt Kiosky 3.55.0.",
       "fields": {
         "config_entry_id": {
@@ -78,6 +78,14 @@
         },
         "min_severity": {
           "name": "DWD-Mindestwarnstufe"
+        },
+        "selection": {
+          "name": "Warnungen auswählen",
+          "description": "Höchste oder alle gültigen Warnungen gemeinsam. Benötigt Kiosky 3.56.0."
+        },
+        "max_presentations": {
+          "name": "Maximale Einblendungen je Display",
+          "description": "Optional im Intervallmodus; benötigt Kiosky 3.56.0. Neustarts und ausgefallene Intervalle verbrauchen keine zusätzliche Einblendung. Die Gesamtlaufzeit gilt ebenfalls."
         }
       }
     }

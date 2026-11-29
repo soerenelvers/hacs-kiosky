@@ -55,7 +55,7 @@ Unter **Entwicklerwerkzeuge → Aktionen** und in Automationen stehen bereit:
 | `kiosky.execute_preset` | Preset ausführen; optional Ziele, Kanal, Warnung oder Zeitfenster überschreiben |
 | `kiosky.activate_emergency` | Warnung aktivieren; ersetzt die bisherige aktive Emergency-Warnung |
 | `kiosky.end_emergency` | Aktive Emergency-Warnung systemweit beenden |
-| `kiosky.trigger_dwd_warning` | Höchste aktuell gültige DWD-Warnung mit Dauer, Wiederholung und Gesamtlaufzeit ausspielen (Kiosky ab 3.55.0) |
+| `kiosky.trigger_dwd_warning` | Höchste Warnung (ab Kiosky 3.55.0) oder alle gültigen Warnungen gemeinsam und begrenzte Wiederholung (ab 3.56.0) |
 | `kiosky.refresh` | Sofort neu abfragen |
 
 Bei genau einer geladenen Installation ist `config_entry_id` optional. Bei mehreren Installationen im Aktionsdialog die gewünschte Kiosky-Installation auswählen.
@@ -86,10 +86,48 @@ data:
       id: GROUP_ID
 ```
 
-### Höchste DWD-Warnung ausspielen
+### DWD-Warnungen auslösen
+
+Die Aktion heißt ab Integrationsversion **1.2.0** in der Oberfläche **DWD-Warnungen auslösen**.
+Der technische Name bleibt `kiosky.trigger_dwd_warning`. Ohne neue Parameter bleiben
+bisherige Automationen und Kiosky 3.55.0 kompatibel.
+
+### Alle Warnungen gemeinsam und begrenzte Wiederholung
+
+Mit **Kiosky 3.56.0** und **HACS-Integration 1.2.0**:
+
+```yaml
+action: kiosky.trigger_dwd_warning
+data:
+  location_id: LOCATION_ID
+  selection: all
+  mode: interval
+  duration_seconds: 30
+  interval_minutes: 5
+  max_presentations: 3
+  total_duration_minutes: 60
+response_variable: dwd_result
+```
+
+Alle aktuell gültigen Warnungen des Standorts werden gemeinsam auf einer Warnfolie
+ausgegeben, höchstens dreimal je Display, jeweils 30 Sekunden mit fünf Minuten
+zwischen den Einblendungsstarts. Die Ausgabe endet spätestens nach einer Stunde
+ab Trigger oder früher durch amtlichen Ablauf/bekannte Rücknahme.
+`max_presentations` ist optional (1–1000), ausschließlich für `mode: interval`.
+Bei Anzahl und Zeit gilt die zuerst erreichte Grenze; die externe Gesamtlaufzeit
+beträgt ohne Änderung weiterhin 60 Minuten. Ausgefallene Intervalle zählen nicht;
+ein Neustart setzt das Budget nicht zurück. Eine Gruppe zählt als eine Ausgabe.
+Gezählt wird der erste berechtigte Playerabruf eines Anzeigefensters, keine
+physisch bestätigte Darstellung. `selection: highest` wählt weiterhin eine Warnung;
+bei älteren Kiosky-Versionen die neuen Parameter vollständig weglassen.
+Die Antwort einer Sammelauslösung enthält zusätzlich `warnings` und `groupId`.
+Die Auswahl erfolgt einmalig beim Trigger, maximal 20 Warnungen. Später neu
+eintreffende Warnungen werden nicht ungefragt hinzugefügt. Erneutes Triggern startet neu.
+
+### Bisherige Auswahl der höchsten Warnung
 
 Kiosky auf **3.55.0**, diese HACS-Integration auf **1.1.0** aktualisieren und Home Assistant neu starten.
-Unter **Entwicklerwerkzeuge → Aktionen → Kiosky: Höchste DWD-Warnung auslösen** stehen die Parameter zur Verfügung.
+Unter **Entwicklerwerkzeuge → Aktionen → Kiosky: DWD-Warnungen auslösen** stehen die Parameter zur Verfügung.
 Die Standort-ID stammt aus `GET /locations` der Kiosky-API oder der Standortkonfiguration; sie ist nicht die DWD-WarnCellID.
 Am Standort muss eine gültige DWD-Warngebietskennung hinterlegt und der DWD-Import aktiviert sein.
 

@@ -143,6 +143,59 @@ async def test_refresh_discovers_new_resources(hass, client, snapshot):
     assert alert.attributes["title"] == "Hello"
 
 
+async def test_dwd_highest_action_timing_response_and_validation(hass, client):
+    await setup(hass)
+    result = {"triggered": False, "reason": "NO_ACTIVE_WARNING", "warning": None, "playbackEndsAt": None}
+    client.request.return_value = result
+    response = await hass.services.async_call(
+        DOMAIN,
+        "trigger_dwd_warning",
+        {
+            "location_id": "location-1",
+            "targets": [{"type": "group", "id": "group-1"}],
+            "mode": "interval",
+            "duration_seconds": 30,
+            "interval_minutes": 5,
+            "total_duration_minutes": 60,
+            "min_severity": 3,
+        },
+        blocking=True,
+        return_response=True,
+    )
+    assert response == result
+    client.request.assert_awaited_with(
+        "POST",
+        "dwd/trigger-highest",
+        {
+            "locationId": "location-1",
+            "targets": [{"type": "group", "id": "group-1"}],
+            "presentation": {"mode": "interval", "durationSeconds": 30, "intervalMinutes": 5},
+            "totalDurationMinutes": 60,
+            "minSeverity": 3,
+        },
+    )
+    await hass.services.async_call(DOMAIN, "trigger_dwd_warning", {"location_id": "location-1"}, blocking=True)
+    client.request.assert_awaited_with(
+        "POST",
+        "dwd/trigger-highest",
+        {
+            "locationId": "location-1",
+            "presentation": {"mode": "once", "durationSeconds": 30, "intervalMinutes": 10},
+            "totalDurationMinutes": 60,
+            "minSeverity": 1,
+        },
+    )
+    before = client.request.await_count
+    with pytest.raises(ServiceValidationError, match="must not exceed"):
+        await hass.services.async_call(
+            DOMAIN,
+            "trigger_dwd_warning",
+            {"location_id": "location-1", "mode": "interval", "duration_seconds": 61, "interval_minutes": 1},
+            blocking=True,
+        )
+    assert client.request.await_count == before
+
+
 @pytest.mark.parametrize(
     "error,state", [(KioskyAuthError(), ConfigEntryState.SETUP_ERROR), (KioskyError(), ConfigEntryState.SETUP_RETRY)]
 )

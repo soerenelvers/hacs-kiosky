@@ -127,6 +127,66 @@ end_emergency:
   description: End the active Kiosky emergency warning system-wide.
   fields:
     config_entry_id: *entry
+trigger_dwd_warning:
+  name: Trigger highest DWD warning
+  description: Requires Kiosky 3.55.0. Fetch and display the highest currently valid DWD warning for a location. No active warning is a successful no-op. Official expiry and withdrawal end playback earlier.
+  fields:
+    config_entry_id: *entry
+    location_id:
+      name: Source location ID
+      required: true
+      selector:
+        text:
+    targets:
+      name: Playback targets
+      description: Optional list of objects with type and id. Defaults to the source location.
+      selector:
+        object:
+    mode:
+      name: Frequency
+      default: once
+      selector:
+        select:
+          options: [once, interval, continuous]
+    duration_seconds:
+      name: Duration per appearance
+      description: Seconds; applies to once and interval modes.
+      default: 30
+      selector:
+        number:
+          min: 1
+          max: 86400
+          unit_of_measurement: s
+          mode: box
+    interval_minutes:
+      name: Repeat every
+      description: Minutes between appearance starts; applies to interval mode.
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 10080
+          unit_of_measurement: min
+          mode: box
+    total_duration_minutes:
+      name: End playback after
+      description: Maximum lifetime from this trigger, including gaps. Does not extend the official warning.
+      default: 60
+      selector:
+        number:
+          min: 1
+          max: 10080
+          unit_of_measurement: min
+          mode: box
+    min_severity:
+      name: Minimum DWD severity
+      description: 1 weather warning, 2 significant weather, 3 severe weather, 4 extreme severe weather.
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 4
+          mode: box
 refresh:
   name: Refresh
   description: Immediately retrieve the current Kiosky resources and status.

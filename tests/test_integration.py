@@ -196,6 +196,34 @@ async def test_dwd_highest_action_timing_response_and_validation(hass, client):
     assert client.request.await_count == before
 
 
+async def test_dwd_group_and_count_parameters(hass, client):
+    await setup(hass)
+    await hass.services.async_call(
+        DOMAIN,
+        "trigger_dwd_warning",
+        {"location_id": "location-1", "selection": "all", "mode": "interval", "max_presentations": 3},
+        blocking=True,
+    )
+    client.request.assert_awaited_with(
+        "POST",
+        "dwd/trigger-highest",
+        {
+            "locationId": "location-1",
+            "selection": "all",
+            "maxPresentations": 3,
+            "presentation": {"mode": "interval", "durationSeconds": 30, "intervalMinutes": 10},
+            "totalDurationMinutes": 60,
+            "minSeverity": 1,
+        },
+    )
+    before = client.request.await_count
+    with pytest.raises(ServiceValidationError, match="requires interval"):
+        await hass.services.async_call(
+            DOMAIN, "trigger_dwd_warning", {"location_id": "location-1", "max_presentations": 3}, blocking=True
+        )
+    assert client.request.await_count == before
+
+
 @pytest.mark.parametrize(
     "error,state", [(KioskyAuthError(), ConfigEntryState.SETUP_ERROR), (KioskyError(), ConfigEntryState.SETUP_RETRY)]
 )

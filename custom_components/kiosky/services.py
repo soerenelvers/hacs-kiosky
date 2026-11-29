@@ -60,6 +60,8 @@ SCHEMAS = {
             vol.Optional("interval_minutes", default=10): vol.All(vol.Coerce(int), vol.Range(min=1, max=10080)),
             vol.Optional("total_duration_minutes", default=60): vol.All(vol.Coerce(int), vol.Range(min=1, max=10080)),
             vol.Optional("min_severity", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=4)),
+            vol.Optional("selection"): vol.In(("highest", "all")),
+            vol.Optional("max_presentations"): vol.All(vol.Coerce(int), vol.Range(min=1, max=1000)),
         }
     ),
     "refresh": vol.Schema(BASE),
@@ -87,6 +89,8 @@ def command_for(service, data):
     if service == "trigger_dwd_warning":
         if data["mode"] == "interval" and data["duration_seconds"] > data["interval_minutes"] * 60:
             raise ServiceValidationError("The display duration must not exceed the repetition interval")
+        if "max_presentations" in data and data["mode"] != "interval":
+            raise ServiceValidationError("A presentation count requires interval mode")
         return (
             "POST",
             "dwd/trigger-highest",
@@ -100,6 +104,8 @@ def command_for(service, data):
                 "totalDurationMinutes": data["total_duration_minutes"],
                 "minSeverity": data["min_severity"],
                 **({"targets": data["targets"]} if "targets" in data else {}),
+                **({"selection": data["selection"]} if "selection" in data else {}),
+                **({"maxPresentations": data["max_presentations"]} if "max_presentations" in data else {}),
             },
         )
     if service == "assign_content":

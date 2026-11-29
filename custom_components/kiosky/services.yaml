@@ -128,10 +128,24 @@ end_emergency:
   fields:
     config_entry_id: *entry
 trigger_dwd_warning:
-  name: Trigger highest DWD warning
-  description: Requires Kiosky 3.55.0. Fetch and display the highest currently valid DWD warning for a location. No active warning is a successful no-op. Official expiry and withdrawal end playback earlier.
+  name: Trigger DWD warnings
+  description: Display the highest warning (Kiosky 3.55.0) or all current warnings together, optionally limited by appearance count (Kiosky 3.56.0). No warning is a successful no-op.
   fields:
     config_entry_id: *entry
+    selection:
+      name: Warning selection
+      description: Requires Kiosky 3.56.0. Omit on older servers.
+      selector:
+        select:
+          options: [highest, all]
+    max_presentations:
+      name: Maximum appearances per display
+      description: Optional, 1 to 1000, interval mode only. Requires Kiosky 3.56.0. Missed intervals do not consume appearances; the earlier time limit still applies.
+      selector:
+        number:
+          min: 1
+          max: 1000
+          mode: box
     location_id:
       name: Source location ID
       required: true

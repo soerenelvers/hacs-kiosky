@@ -53,7 +53,7 @@
   "services": {
     "trigger_dwd_warning": {
       "name": "DWD-Warnungen auslösen",
-      "description": "Zeigt die höchste aktuell gültige Warnung eines Standorts mit Dauer, Wiederholung und Gesamtlaufzeit. Benötigt Kiosky 3.55.0.",
+      "description": "Zeigt die höchste oder alle aktuell gültigen DWD-Warnungen mit Dauer, Wiederholung und Gesamtlaufzeit. Basis ab Kiosky 3.55.0; Sammelausgabe und Anzahlbegrenzung ab 3.56.0.",
       "fields": {
         "config_entry_id": {
           "name": "Kiosky-Installation"

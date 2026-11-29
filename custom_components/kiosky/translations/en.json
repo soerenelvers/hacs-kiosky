@@ -53,7 +53,7 @@
   "services": {
     "trigger_dwd_warning": {
       "name": "Trigger DWD warnings",
-      "description": "Show the highest currently valid warning with display duration, repetition and overall lifetime. Requires Kiosky 3.55.0.",
+      "description": "Show the highest or all currently valid DWD warnings with duration, repetition and overall lifetime. Base action requires Kiosky 3.55.0; grouped output and count limits require 3.56.0.",
       "fields": {
         "config_entry_id": {
           "name": "Kiosky installation"
